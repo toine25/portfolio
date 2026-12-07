@@ -37,7 +37,7 @@ p{margin:0}a{color:inherit}
 @keyframes shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes dot{0%,100%{transform:scale(1)}50%{transform:scale(1.6)}}
 .btn{transition:transform .2s,box-shadow .2s,background .2s}
-.btn:hover{transform:translateY(-2px)}.btn.or:hover{box-shadow:0 8px 22px #e8913a55}
+@media (hover:hover){.btn:hover{transform:translateY(-2px)}.btn.or:hover{box-shadow:0 8px 22px #e8913a55}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -73,7 +73,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .cta{display:flex;gap:12px;flex-wrap:wrap}.hero .ghost{color:#fff}
 .vitrine{position:relative;margin-top:44px;height:clamp(300px,36vw,430px);max-width:1180px;margin-inline:auto}
 .win{position:absolute;bottom:0;width:min(46%,520px);background:#fff;color:#14202a;border-radius:12px 12px 0 0;box-shadow:0 -6px 30px #0006;overflow:hidden;transition:scale .3s;transform-origin:bottom center;animation:rise 1s cubic-bezier(.2,.8,.2,1) backwards,float 6s ease-in-out 1.2s infinite}
-.win:hover{scale:1.03;z-index:3}
+@media (hover:hover){.win:hover{scale:1.03;z-index:3}}
 .w1{animation-delay:.5s,1.5s}.w2{animation-delay:.7s,2.4s}.w3{animation-delay:.9s,1.9s}
 .bar span::after{content:"";display:inline-block;width:1px;height:11px;background:#5b6772;margin-left:2px;vertical-align:-1px;animation:blink 1s steps(1) infinite}
 .w2 .pill{animation:glow 2.2s ease-in-out infinite}
@@ -125,7 +125,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .ex .head p{color:var(--mut);max-width:52ch}
 .exs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .exs article{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
-.exs article:hover{transform:translateY(-6px);box-shadow:0 14px 30px #0f1a2422}
+@media (hover:hover){.exs article:hover{transform:translateY(-6px);box-shadow:0 14px 30px #0f1a2422}}
 .thumb{background-size:200% 200%!important;animation:shift 8s ease-in-out infinite;height:150px;display:flex;align-items:flex-end;padding:16px;color:#fff;font:700 22px Outfit,sans-serif}
 .exs .txt{padding:18px 20px 22px;display:grid;gap:8px}
 .exs .txt p{color:var(--mut);font-size:15px}
@@ -155,9 +155,9 @@ nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .sv .intro p{color:var(--mut);margin-top:14px;max-width:40ch}
 .svs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .svs div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px;transition:transform .25s,border-color .25s}
-.svs div:hover{transform:translateY(-4px);border-color:var(--or)}
+@media (hover:hover){.svs div:hover{transform:translateY(-4px);border-color:var(--or)}}
 .svs svg{width:34px;height:34px;color:var(--or2);margin-bottom:10px;transition:transform .35s}
-.svs div:hover svg{transform:rotate(-8deg) scale(1.15)}
+@media (hover:hover){.svs div:hover svg{transform:rotate(-8deg) scale(1.15)}}
 .svs p{color:var(--mut);font-size:15px;margin-top:6px}
 @media(max-width:860px){.sv .grid{grid-template-columns:1fr}}
 @media(max-width:560px){.svs{grid-template-columns:1fr}}
@@ -240,12 +240,12 @@ textarea{min-height:120px;resize:vertical}
     <label for="msg">Votre message<textarea id="msg" required placeholder="Parlez-moi de votre activité et de ce que vous aimeriez sur votre site."></textarea></label>
     <p style="font-size:13px;color:#55626d;margin:0">Vos informations servent uniquement à répondre à votre demande. <a href="confidentialite.html">Politique de confidentialité</a></p>
     <p class="err" id="err" role="alert"></p>
-    <button class="btn or" type="submit">Préparer mon message</button>
+    <button class="btn or" type="submit">Envoyer ma demande</button>
     <div class="done" id="done">
-      <strong>Votre message est prêt.</strong>
-      <span>Cliquez sur « Ouvrir ma messagerie » pour l'envoyer. Si rien ne s'ouvre, copiez-le et envoyez-le à informatique.70.25@gmail.com.</span>
+      <strong>Votre messagerie devrait s'ouvrir avec le message prêt à envoyer.</strong>
+      <span>Vérifiez-le puis appuyez sur Envoyer. Si rien ne s'est ouvert, utilisez le bouton ci-dessous, ou copiez le message et envoyez-le à informatique.70.25@gmail.com.</span>
       <pre id="prev"></pre>
-      <div class="acts"><a class="btn or" id="open" href="#">Ouvrir ma messagerie</a><button class="btn ghost" type="button" id="copy">Copier le message</button></div>
+      <div class="acts"><a class="btn or" id="open" href="#">Rouvrir ma messagerie</a><button class="btn ghost" type="button" id="copy">Copier le message</button></div>
     </div>
   </form>
 </div></section>
@@ -267,10 +267,12 @@ f.addEventListener('submit',e=>{
   if(!v('nom')||!v('mail')||!v('msg')){err.textContent='Merci d\'indiquer votre nom, votre e-mail et votre message.';return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('mail'))){err.textContent='Cette adresse e-mail ne semble pas valide.';return}
   err.textContent='';
-  body='Bonjour Toine,\n\n'+v('msg')+'\n\nBesoin : '+v('type')+(v('act')?'\nActivité : '+v('act'):'')+'\n\n'+v('nom')+'\n'+v('mail')+(v('tel')?'\n'+v('tel'):'');
+  body='Bonjour Toine,\n\n'+v('msg')+'\n\n----------\nNom : '+v('nom')+'\nE-mail : '+v('mail')+'\nTéléphone : '+(v('tel')||'non renseigné')+'\nActivité : '+(v('act')||'non renseignée')+'\nBesoin : '+v('type');
   prev.textContent=body;
-  open.href='mailto:'+to+'?subject='+encodeURIComponent('Demande de site : '+v('nom'))+'&body='+encodeURIComponent(body);
+  const sujet='Demande de site : '+v('nom')+(v('act')?' ('+v('act')+')':'');
+  open.href='mailto:'+to+'?subject='+encodeURIComponent(sujet)+'&body='+encodeURIComponent(body);
   done.classList.add('on');done.scrollIntoView({block:'nearest'});
+  window.location.href=open.href;
 });
 copy.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(body);copy.textContent='Message copié'}catch(x){copy.textContent='Sélectionnez le texte ci-dessus'}
