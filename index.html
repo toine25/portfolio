@@ -40,6 +40,7 @@ p{margin:0}a{color:inherit}
 @media (hover:hover){.btn:hover{transform:translateY(-2px)}.btn.or:hover{box-shadow:0 8px 22px #e8913a55}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
@@ -313,6 +314,30 @@ form.sent>*:not(.done){display:none}
 footer{background:#0a1118;color:#9fb0bd;font-size:14px;padding:24px max(5vw,16px)}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
+<style>
+/* Animations au défilement : les blocs apparaissent quand on arrive dessus */
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js .rv.l{transform:translateX(-40px)}.js .rv.r{transform:translateX(40px)}.js .rv.z{transform:scale(.92)}
+.js .rv.in{opacity:1;transform:none}
+/* Petit trait orange qui se dessine sous les titres */
+.js h2.rv::after{content:"";display:block;width:0;height:4px;border-radius:4px;background:var(--or);margin-top:12px;transition:width .9s .3s cubic-bezier(.2,.8,.2,1)}
+.js h2.rv.in::after{width:64px}
+/* Ligne entre les étapes qui se remplit */
+.js .steps li::after{transform:scaleX(0);transform-origin:left;transition:transform .8s ease var(--d,0s)}
+.js .steps li.in::after{transform:scaleX(1)}
+/* Vignettes des exemples : le texte glisse et la carte brille au survol */
+.thumb{position:relative;overflow:hidden}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-100%)}
+@media (hover:hover){.exs article:hover .thumb::after{transition:transform .9s;transform:translateX(100%)}}
+.exs li{transition:transform .25s}@media (hover:hover){.exs article:hover li{transform:translateX(4px)}}
+/* Barre de progression en haut de page */
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--or);transform-origin:left;transform:scaleX(0);z-index:20;pointer-events:none}
+nav{transition:box-shadow .3s,padding .3s}nav.scrolled{box-shadow:0 6px 24px #0008}
+/* Bouton principal qui respire doucement */
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 #e8913a55}50%{box-shadow:0 0 0 10px #e8913a00}}
+.hero .cta .btn.or{animation:up .8s .4s backwards,breathe 2.8s 1.5s ease-in-out infinite}
+</style>
+<div id="prog" aria-hidden="true"></div>
 <footer><div class="wrap"><span>Toine, développeur web à Voray (70)</span><span class="legal"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="cgv.html">Conditions de vente</a></span></div></footer>
 
 <script>
@@ -389,6 +414,33 @@ f.addEventListener('submit',async e=>{
     fail.classList.add('on');
   }
 });
+}
+</script>
+<script>
+{
+// Apparition des blocs au défilement, avec un léger décalage entre éléments voisins
+const tag=(sel,cls,step)=>document.querySelectorAll(sel).forEach((el,i)=>{el.classList.add('rv');if(cls)el.classList.add(cls);if(step)el.style.setProperty('--d',(i*step)+'s')});
+tag('main h2, section h2');
+tag('.ex .head p','r');
+tag('.exs article','',.12);
+tag('.sv .intro p','l');
+tag('.svs > div','z',.08);
+tag('.steps li','',.15);
+tag('.ct .intro p, .direct','l');
+tag('#f','r');
+tag('.note');
+const els=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(el=>io.observe(el));
+}else els.forEach(el=>el.classList.add('in'));
+// Barre de progression et ombre du menu
+const prog=document.getElementById('prog'),nav=document.querySelector('nav');
+let tick=false;
+const upd=()=>{const h=document.documentElement;const max=h.scrollHeight-h.clientHeight;prog.style.transform='scaleX('+(max>0?h.scrollTop/max:0)+')';nav.classList.toggle('scrolled',h.scrollTop>10);
+  // Si on saute directement plus bas (lien du menu), les blocs déjà dépassés s'affichent aussi
+  document.querySelectorAll('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.85)el.classList.add('in')});tick=false};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
 }
 </script>
 </body>
