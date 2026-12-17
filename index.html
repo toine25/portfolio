@@ -207,6 +207,11 @@ form{position:relative;background:linear-gradient(160deg,#182836,#111c26);color:
 form::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,#e8913a88,transparent 40%,transparent 70%,#e8913a44);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .gwrap{display:grid;gap:12px;justify-items:center;animation:up .5s ease-out}.gwrap[hidden]{display:none}
 #gbtn,#gbtn iframe{color-scheme:light;background:transparent!important}
+.gacc{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #2d3e4b;border-radius:14px;background:#0d1720;animation:up .4s ease-out}.gacc[hidden]{display:none}
+.gacc img{width:38px;height:38px;border-radius:50%;flex:none;background:#1c2b37}
+.gacc div{display:grid;min-width:0;flex:1}.gacc strong{font-size:15px}.gacc span{font-size:13px;color:#a9b6c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gacc small{color:#5ccf8a;font-size:12px;font-weight:600}
+.gacc button{flex:none;background:none;border:1px solid #2d3e4b;color:#cfd8df;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.gacc button:hover{border-color:var(--or);color:#fff}
 .gor{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:#8696a3}.gor::before,.gor::after{content:"";flex:1;height:1px;background:#2d3e4b}
 .ftitle{font:700 22px Outfit,sans-serif;margin:0}.ftitle+p{margin:-8px 0 4px;color:#a9b6c2;font-size:14px}
 form .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -272,6 +277,7 @@ form.sent>*:not(.done){display:none}
   <form id="f" novalidate>
     <h3 class="ftitle">Demander un devis gratuit</h3><p>Réponse rapide, sans engagement.</p>
     <div class="gwrap" id="gwrap" hidden><div id="gbtn"></div><span class="gor">ou remplissez à la main</span></div>
+    <div class="gacc" id="gacc" hidden><img id="gpic" alt="" referrerpolicy="no-referrer"><div><small>Connecté avec Google</small><strong id="gname"></strong><span id="gmail"></span></div><button type="button" id="gout">Se déconnecter</button></div>
     <div class="two">
       <label class="fld"><input id="nom" autocomplete="name" required placeholder=" "><span>Votre nom</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
       <label class="fld"><input id="act" placeholder=" "><span>Votre activité (ex. boulangerie)</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
@@ -323,18 +329,34 @@ f.querySelectorAll('.fld input,.fld textarea').forEach(el=>{
     box.classList.toggle('ok',!!val&&(el.type!=='email'||mailOk(val)))};
   el.addEventListener('input',check);el.addEventListener('blur',check);check();
 });
-// Bouton « Remplir avec Google » : remplit nom et e-mail, rien n'est stocké
+// Connexion Google : le visiteur reste connecté sur ce site (nom, e-mail et photo gardés dans son navigateur uniquement)
 const GOOGLE_CLIENT_ID='904929710506-4lnc28ouv3ov70r46cs56o35un4m3btn.apps.googleusercontent.com'; // ID client public (projet Google Cloud « Toine Portfolio »), pas un secret
-const fill=(id,val)=>{const el=$(id);if(val&&!el.value){el.value=val;el.dispatchEvent(new Event('input'))}};
+const KEY='toine-google';
+const set=(id,val)=>{const el=$(id);el.value=val||'';el.dispatchEvent(new Event('input'))};
+const showAcc=u=>{
+  set('nom',u.name);set('mail',u.email);
+  $('gpic').src=u.picture||'';$('gpic').hidden=!u.picture;
+  $('gname').textContent=u.name||'';$('gmail').textContent=u.email||'';
+  $('gacc').hidden=false;$('gwrap').hidden=true;
+};
+let user=null;try{user=JSON.parse(localStorage.getItem(KEY))}catch(x){}
+if(user&&user.email)showAcc(user);
+$('gout').addEventListener('click',()=>{
+  try{localStorage.removeItem(KEY)}catch(x){}
+  try{google.accounts.id.disableAutoSelect()}catch(x){}
+  set('nom','');set('mail','');$('gacc').hidden=true;$('gwrap').hidden=false;
+});
 if(GOOGLE_CLIENT_ID){
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
   s.onload=()=>{try{
     google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{
       try{const p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
-        fill('nom',p.name);fill('mail',p.email);$('msg').focus();}catch(x){}
+        const u={name:p.name,email:p.email,picture:p.picture};
+        try{localStorage.setItem(KEY,JSON.stringify(u))}catch(x){}
+        showAcc(u);$('msg').focus();}catch(x){}
     }});
     google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'fr',width:280});
-    $('gwrap').hidden=false;
+    if($('gacc').hidden)$('gwrap').hidden=false;
   }catch(x){}};
   document.head.appendChild(s);
 }
@@ -351,7 +373,8 @@ f.addEventListener('submit',async e=>{
   const sujet='Demande de site : '+v('nom')+(v('act')?' ('+v('act')+')':'');
   btn.classList.add('busy');txt.textContent='Envoi en cours…';
   try{
-    const r=await fetch('https://formsubmit.co/ajax/'+to,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+    const ac=new AbortController();setTimeout(()=>ac.abort(),20000); // ne reste pas bloqué si le service ne répond pas
+    const r=await fetch('https://formsubmit.co/ajax/'+to,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({_subject:sujet,_template:'table',_captcha:'false',Nom:v('nom'),email:v('mail'),'Téléphone':v('tel')||'non renseigné','Activité':v('act')||'non renseignée',Besoin:type,Message:v('msg')})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||r.status);
