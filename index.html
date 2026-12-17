@@ -318,6 +318,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <script>
 {
 const to='informatique.70.25@gmail.com';
+const W3F_KEY='e79ed665-570d-4de5-88f7-4eca1ba21c67'; // clé d'accès Web3Forms (publique, faite pour être dans le site)
 const $=id=>document.getElementById(id);
 const f=$('f'),err=$('err'),done=$('done'),fail=$('fail'),btn=$('sendBtn'),txt=$('sendTxt');
 const v=id=>$(id).value.trim();
@@ -374,8 +375,9 @@ f.addEventListener('submit',async e=>{
   btn.classList.add('busy');txt.textContent='Envoi en cours…';
   try{
     const ac=new AbortController();setTimeout(()=>ac.abort(),20000); // ne reste pas bloqué si le service ne répond pas
-    const r=await fetch('https://formsubmit.co/ajax/'+to,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({_subject:sujet,_template:'table',_captcha:'false',Nom:v('nom'),email:v('mail'),'Téléphone':v('tel')||'non renseigné','Activité':v('act')||'non renseignée',Besoin:type,Message:v('msg')})});
+    if(!W3F_KEY)throw new Error('pas de clé');
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({access_key:W3F_KEY,subject:sujet,from_name:'Site Toine',replyto:v('mail'),Nom:v('nom'),email:v('mail'),'Téléphone':v('tel')||'non renseigné','Activité':v('act')||'non renseignée',Besoin:type,Message:v('msg')})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||r.status);
     btn.classList.remove('busy');btn.classList.add('flying');
